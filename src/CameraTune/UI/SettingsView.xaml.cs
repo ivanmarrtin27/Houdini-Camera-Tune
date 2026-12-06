@@ -105,13 +105,17 @@ public partial class SettingsView : UserControl
 
     private void Buffer_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_suppress)
+        // Minimum/Maximum coerce Value during InitializeComponent before later labels exist.
+        if (_suppress || !IsLoaded)
             return;
         UpdateBufferLabels();
     }
 
     private void UpdateBufferLabels()
     {
+        if (CaptureBufferLabel is null || OutputLatencyLabel is null)
+            return;
+
         CaptureBufferLabel.Text = $"{CaptureBufferSlider.Value:0} ms";
         OutputLatencyLabel.Text = $"{OutputLatencySlider.Value:0} ms";
     }

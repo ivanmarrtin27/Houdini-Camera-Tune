@@ -194,7 +194,9 @@ public partial class PresetEditorView : UserControl
 
     private void Param_Changed(object sender, RoutedEventArgs e)
     {
-        if (_suppress)
+        // Slider Minimum/Maximum coerce Value during InitializeComponent and raise
+        // ValueChanged before later named fields (e.g. DryWetValue) exist.
+        if (_suppress || !IsLoaded)
             return;
         _dirty = true;
         UpdateValueLabels();
@@ -206,6 +208,10 @@ public partial class PresetEditorView : UserControl
 
     private void UpdateValueLabels()
     {
+        if (StrengthValue is null || RetuneValue is null ||
+            DryWetValue is null || TransposeValue is null)
+            return;
+
         StrengthValue.Text = StrengthSlider.Value.ToString("0.00");
         RetuneValue.Text = $"{RetuneSlider.Value:0} ms";
         DryWetValue.Text = DryWetSlider.Value.ToString("0.00");
@@ -214,6 +220,9 @@ public partial class PresetEditorView : UserControl
 
     private void UpdateKeyScaleEnabled()
     {
+        if (SnapModeCombo is null || KeyCombo is null || ScaleCombo is null)
+            return;
+
         var scaleMode = SnapModeCombo.SelectedIndex == 1;
         KeyCombo.IsEnabled = scaleMode;
         ScaleCombo.IsEnabled = scaleMode;
