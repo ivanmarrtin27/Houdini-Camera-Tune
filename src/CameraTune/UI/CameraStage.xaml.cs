@@ -128,7 +128,16 @@ public partial class CameraStage : UserControl
     {
         ApplyStatusUi(CameraStatus.Starting, Loc("VisionLoadingModelsDetail"));
 
-        await HandWebView.EnsureCoreWebView2Async();
+        // Keep WebView2 profile off OneDrive / the bin folder — default UDF next to the
+        // exe breaks media devices when the project lives under a synced Desktop path.
+        var userDataDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "CameraTune",
+            "WebView2");
+        Directory.CreateDirectory(userDataDir);
+
+        var env = await CoreWebView2Environment.CreateAsync(browserExecutableFolder: null, userDataFolder: userDataDir);
+        await HandWebView.EnsureCoreWebView2Async(env);
 
         var core = HandWebView.CoreWebView2
             ?? throw new InvalidOperationException("WebView2 CoreWebView2 is null.");
@@ -138,6 +147,9 @@ public partial class CameraStage : UserControl
         core.Settings.AreDevToolsEnabled = false;
         core.Settings.IsZoomControlEnabled = false;
 
+        // Avoid duplicate handlers if Retry re-inits before "ready".
+        core.PermissionRequested -= OnPermissionRequested;
+        core.WebMessageReceived -= OnWebMessageReceived;
         core.PermissionRequested += OnPermissionRequested;
         core.WebMessageReceived += OnWebMessageReceived;
 
@@ -169,6 +181,8 @@ public partial class CameraStage : UserControl
         {
             e.State = CoreWebView2PermissionState.Allow;
             e.Handled = true;
+            try { e.SavesInProfile = true; }
+            catch { /* older runtimes */ }
         }
     }
 

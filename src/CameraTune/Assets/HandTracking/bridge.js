@@ -21,6 +21,8 @@
   let fpsStamp = performance.now();
   let lastPost = 0;
   let handsBase = HANDS_LOCAL;
+  let cameraOp = Promise.resolve();
+  let permissionGranted = false;
 
   function post(msg) {
     try {
@@ -56,13 +58,28 @@
     hud.classList.add("visible");
   }
 
+  function queueCameraOp(fn) {
+    const next = cameraOp.then(fn, fn);
+    cameraOp = next.catch(() => {});
+    return next;
+  }
+
   async function listDevices() {
-    try {
-      // Permission probe so labels are populated
-      const probe = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-      probe.getTracks().forEach((t) => t.stop());
-    } catch (_) {
-      /* continue; enumerate may still work without labels */
+    // Do not open a second exclusive capture while the live stream is running —
+    // on Windows that often yields NotReadableError / steals the device.
+    if (!stream && !permissionGranted) {
+      try {
+        const probe = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false
+        });
+        permissionGranted = true;
+        probe.getTracks().forEach((t) => t.stop());
+        // Brief yield so the driver releases the device before startCamera.
+        await new Promise((r) => setTimeout(r, 120));
+      } catch (_) {
+        /* enumerate may still work without labels */
+      }
     }
 
     const all = await navigator.mediaDevices.enumerateDevices();
@@ -92,27 +109,48 @@
     post({ type: "hand", present: false });
   }
 
+  async function openStream(deviceId) {
+    const base = {
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 30 }
+    };
+
+    if (deviceId) {
+      try {
+        return await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: Object.assign({}, base, { deviceId: { exact: deviceId } })
+        });
+      } catch (err) {
+        // Stale/wrong deviceId or exclusive lock → fall back to any camera.
+        if (
+          err &&
+          (err.name === "OverconstrainedError" ||
+            err.name === "NotFoundError" ||
+            err.name === "NotReadableError")
+        ) {
+          await new Promise((r) => setTimeout(r, 150));
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    return navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: Object.assign({}, base, { facingMode: "user" })
+    });
+  }
+
   async function startCamera(deviceId) {
     await stopCamera();
     setBoot("Starting camera…");
     post({ type: "status", status: "starting" });
 
-    const videoConstraints = {
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
-      frameRate: { ideal: 30 }
-    };
-    if (deviceId) {
-      videoConstraints.deviceId = { exact: deviceId };
-    } else {
-      videoConstraints.facingMode = "user";
-    }
-
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: videoConstraints
-      });
+      stream = await openStream(deviceId || null);
+      permissionGranted = true;
     } catch (err) {
       const denied =
         err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
@@ -287,14 +325,16 @@
 
     switch (msg.cmd) {
       case "listDevices":
-        await listDevices();
+        await queueCameraOp(() => listDevices());
         break;
       case "start":
-        await startCamera(msg.deviceId || null);
+        await queueCameraOp(() => startCamera(msg.deviceId || null));
         break;
       case "stop":
-        await stopCamera();
-        post({ type: "status", status: "idle" });
+        await queueCameraOp(async () => {
+          await stopCamera();
+          post({ type: "status", status: "idle" });
+        });
         break;
       case "setMirror":
         await applyMirror(msg.mirror !== false);
@@ -309,8 +349,8 @@
       setBoot("Loading MediaPipe Hands…");
       await initHands();
       setBoot("Ready");
+      // Host drives listDevices/start after "ready" — avoid a second getUserMedia race.
       post({ type: "ready" });
-      await listDevices();
     } catch (err) {
       const detail = String(err && err.message ? err.message : err);
       setBoot(
