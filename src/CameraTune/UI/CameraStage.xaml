@@ -1,0 +1,85 @@
+<UserControl x:Class="CameraTune.UI.CameraStage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="900"
+             Background="{StaticResource BgApp}">
+    <Grid Margin="12">
+        <Border Background="#FF0A0C0E"
+                BorderBrush="{StaticResource BorderSubtle}"
+                BorderThickness="1"
+                CornerRadius="4"
+                ClipToBounds="True">
+            <Grid>
+                <!-- MediaPipe Hands: camera + skeleton drawn inside WebView2 -->
+                <wv2:WebView2 x:Name="HandWebView"
+                              DefaultBackgroundColor="#FF0A0C0E" />
+
+                <!-- Status / error overlay (WPF chrome) -->
+                <Border x:Name="StatusOverlay"
+                        Background="#CC0E1114"
+                        Visibility="Visible"
+                        IsHitTestVisible="True">
+                    <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                MaxWidth="420"
+                                Margin="24">
+                        <TextBlock x:Name="StatusTitle"
+                                   Style="{StaticResource SectionLabel}"
+                                   HorizontalAlignment="Center"
+                                   FontSize="13"
+                                   Foreground="{StaticResource TextPrimary}"
+                                   Text="{DynamicResource CameraStarting}" />
+                        <TextBlock x:Name="StatusMessage"
+                                   Style="{StaticResource MutedText}"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   Margin="0,8,0,16"
+                                   Text="{DynamicResource CameraPlaceholder}" />
+                        <Button x:Name="RetryButton"
+                                Style="{StaticResource AccentButton}"
+                                Content="{DynamicResource CameraRetry}"
+                                HorizontalAlignment="Center"
+                                Click="Retry_Click"
+                                Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Device bar -->
+                <Border VerticalAlignment="Bottom"
+                        Background="#CC161B20"
+                        Padding="10,8"
+                        BorderBrush="{StaticResource BorderSubtle}"
+                        BorderThickness="0,1,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Style="{StaticResource MutedText}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0"
+                                   Text="{DynamicResource CameraDeviceLabel}" />
+
+                        <ComboBox x:Name="DeviceCombo"
+                                  Grid.Column="1"
+                                  Style="{StaticResource DarkComboBox}"
+                                  VerticalAlignment="Center"
+                                  SelectionChanged="DeviceCombo_SelectionChanged" />
+
+                        <Button Grid.Column="2"
+                                Style="{StaticResource GhostButton}"
+                                Content="{DynamicResource CameraRetry}"
+                                Margin="8,0,0,0"
+                                Click="Retry_Click" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

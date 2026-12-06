@@ -1,0 +1,332 @@
+(() => {
+  "use strict";
+
+  // Prefer local vendor (copied next to the app on publish). CDN is fallback only.
+  const HANDS_LOCAL = "vendor/hands/";
+  const HANDS_CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/";
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const hud = document.getElementById("hud");
+  const boot = document.getElementById("boot");
+
+  let hands = null;
+  let stream = null;
+  let running = false;
+  let mirror = true;
+  let rafId = 0;
+  let busy = false;
+  let frameCount = 0;
+  let fps = 30;
+  let fpsStamp = performance.now();
+  let lastPost = 0;
+  let handsBase = HANDS_LOCAL;
+
+  function post(msg) {
+    try {
+      if (window.chrome && chrome.webview) {
+        // Always post a JSON string. Nested landmark arrays via postMessage(object)
+        // are unreliable in some WebView2 builds — host then never updates OpennessBus
+        // while the in-page skeleton still draws (tracking "works", autotune silent).
+        chrome.webview.postMessage(JSON.stringify(msg));
+      }
+    } catch (_) {
+      /* host not ready */
+    }
+  }
+
+  function setBoot(text) {
+    if (!boot) return;
+    if (!text) {
+      boot.style.display = "none";
+      boot.textContent = "";
+      return;
+    }
+    boot.style.display = "flex";
+    boot.textContent = text;
+  }
+
+  function setHud(text) {
+    if (!text) {
+      hud.classList.remove("visible");
+      hud.textContent = "";
+      return;
+    }
+    hud.textContent = text;
+    hud.classList.add("visible");
+  }
+
+  async function listDevices() {
+    try {
+      // Permission probe so labels are populated
+      const probe = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      probe.getTracks().forEach((t) => t.stop());
+    } catch (_) {
+      /* continue; enumerate may still work without labels */
+    }
+
+    const all = await navigator.mediaDevices.enumerateDevices();
+    const devices = all
+      .filter((d) => d.kind === "videoinput")
+      .map((d, i) => ({
+        deviceId: d.deviceId,
+        label: d.label && d.label.trim() ? d.label.trim() : `Camera ${i}`
+      }));
+    post({ type: "devices", devices });
+    return devices;
+  }
+
+  async function stopCamera() {
+    running = false;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (stream) {
+      stream.getTracks().forEach((t) => t.stop());
+      stream = null;
+    }
+    video.srcObject = null;
+    ctx.clearRect(0, 0, canvas.width || 1, canvas.height || 1);
+    setHud("");
+    post({ type: "hand", present: false });
+  }
+
+  async function startCamera(deviceId) {
+    await stopCamera();
+    setBoot("Starting camera…");
+    post({ type: "status", status: "starting" });
+
+    const videoConstraints = {
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 30 }
+    };
+    if (deviceId) {
+      videoConstraints.deviceId = { exact: deviceId };
+    } else {
+      videoConstraints.facingMode = "user";
+    }
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: videoConstraints
+      });
+    } catch (err) {
+      const denied =
+        err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
+      post({
+        type: "status",
+        status: denied ? "denied" : "error",
+        detail: String(err && err.message ? err.message : err)
+      });
+      setBoot(denied ? "Camera permission denied" : "Camera error");
+      return;
+    }
+
+    video.srcObject = stream;
+    await video.play();
+
+    // Wait for dimensions
+    if (video.videoWidth === 0) {
+      await new Promise((resolve) => {
+        video.onloadedmetadata = () => resolve();
+      });
+    }
+
+    canvas.width = video.videoWidth || 1280;
+    canvas.height = video.videoHeight || 720;
+    running = true;
+    setBoot("");
+    post({ type: "status", status: "running" });
+    tick();
+  }
+
+  function tick() {
+    if (!running) return;
+    rafId = requestAnimationFrame(tick);
+    if (busy || !hands || video.readyState < 2) return;
+    busy = true;
+    hands
+      .send({ image: video })
+      .catch(() => {})
+      .finally(() => {
+        busy = false;
+      });
+  }
+
+  function onResults(results) {
+    const w = results.image.width;
+    const h = results.image.height;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+
+    ctx.save();
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(results.image, 0, 0, w, h);
+
+    const multi = results.multiHandLandmarks || [];
+    const handed = results.multiHandedness || [];
+
+    if (multi.length > 0) {
+      const landmarks = multi[0];
+      const handInfo = handed[0] || {};
+      const label = handInfo.label || "Right";
+      const score = typeof handInfo.score === "number" ? handInfo.score : 0.9;
+
+      drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {
+        color: "#E8F5EF",
+        lineWidth: 3
+      });
+      drawLandmarks(ctx, landmarks, {
+        color: "#2EE59D",
+        lineWidth: 1,
+        radius: (data) => (data.index % 4 === 0 ? 5 : 3.5)
+      });
+
+      frameCount++;
+      const now = performance.now();
+      if (now - fpsStamp >= 1000) {
+        fps = (frameCount * 1000) / (now - fpsStamp);
+        frameCount = 0;
+        fpsStamp = now;
+      }
+
+      // Throttle host messages slightly (~60 Hz max)
+      if (now - lastPost >= 16) {
+        lastPost = now;
+        const packed = landmarks.map((p) => [p.x, p.y, p.z || 0]);
+        post({
+          type: "hand",
+          present: true,
+          landmarks: packed,
+          handedness: label,
+          score,
+          width: w,
+          height: h,
+          fps,
+          mirror
+        });
+        setHud(`${label} · ${fps.toFixed(0)} fps`);
+      }
+    } else {
+      const now = performance.now();
+      if (now - lastPost >= 16) {
+        lastPost = now;
+        post({ type: "hand", present: false });
+        setHud("");
+      }
+    }
+
+    ctx.restore();
+  }
+
+  async function probeLocalVendor() {
+    try {
+      const res = await fetch(HANDS_LOCAL + "hands_solution_packed_assets.data", {
+        method: "HEAD",
+        cache: "no-cache"
+      });
+      return res.ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function initHands() {
+    if (typeof Hands !== "function") {
+      throw new Error("MediaPipe Hands failed to load (vendor scripts missing).");
+    }
+
+    const hasLocal = await probeLocalVendor();
+    handsBase = hasLocal ? HANDS_LOCAL : HANDS_CDN;
+    if (!hasLocal) {
+      setBoot("Local Hands assets missing — falling back to CDN…");
+    }
+
+    hands = new Hands({
+      locateFile: (file) => handsBase + file
+    });
+    hands.setOptions({
+      selfieMode: mirror,
+      maxNumHands: 1,
+      modelComplexity: 1,
+      minDetectionConfidence: 0.6,
+      minTrackingConfidence: 0.6
+    });
+    hands.onResults(onResults);
+    await hands.initialize();
+  }
+
+  async function applyMirror(next) {
+    mirror = !!next;
+    if (hands) {
+      hands.setOptions({
+        selfieMode: mirror,
+        maxNumHands: 1,
+        modelComplexity: 1,
+        minDetectionConfidence: 0.6,
+        minTrackingConfidence: 0.6
+      });
+    }
+  }
+
+  async function onHostMessage(data) {
+    let msg = data;
+    if (typeof data === "string") {
+      try {
+        msg = JSON.parse(data);
+      } catch {
+        return;
+      }
+    }
+    if (!msg || typeof msg !== "object") return;
+
+    switch (msg.cmd) {
+      case "listDevices":
+        await listDevices();
+        break;
+      case "start":
+        await startCamera(msg.deviceId || null);
+        break;
+      case "stop":
+        await stopCamera();
+        post({ type: "status", status: "idle" });
+        break;
+      case "setMirror":
+        await applyMirror(msg.mirror !== false);
+        break;
+      default:
+        break;
+    }
+  }
+
+  async function bootApp() {
+    try {
+      setBoot("Loading MediaPipe Hands…");
+      await initHands();
+      setBoot("Ready");
+      post({ type: "ready" });
+      await listDevices();
+    } catch (err) {
+      const detail = String(err && err.message ? err.message : err);
+      setBoot(
+        "MediaPipe load failed.\n" +
+          "Expected vendor/hands next to this page, or network for CDN fallback.\n" +
+          detail
+      );
+      post({ type: "status", status: "error", detail });
+    }
+  }
+
+  if (window.chrome && chrome.webview) {
+    chrome.webview.addEventListener("message", (event) => {
+      onHostMessage(event.data);
+    });
+  }
+
+  bootApp();
+})();

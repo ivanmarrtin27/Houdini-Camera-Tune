@@ -1,0 +1,139 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <sys:String x:Key="AppTitle">Camera Tune</sys:String>
+    <sys:String x:Key="PanelTitle">Panel de control</sys:String>
+    <sys:String x:Key="PanelPlaceholder">Controles de intensidad, presets y transporte aparecerán aquí (Fase 1+).</sys:String>
+    <sys:String x:Key="PanelCollapseTooltip">Colapsar panel</sys:String>
+    <sys:String x:Key="PanelExpandTooltip">Expandir panel</sys:String>
+
+    <sys:String x:Key="CameraTitle">Cámara</sys:String>
+    <sys:String x:Key="CameraPlaceholder">Feed de webcam y overlay de mano</sys:String>
+    <sys:String x:Key="CameraStarting">Iniciando cámara…</sys:String>
+    <sys:String x:Key="CameraStartingDetail">Abriendo el dispositivo de vídeo seleccionado.</sys:String>
+    <sys:String x:Key="CameraNoDeviceTitle">No hay cámara</sys:String>
+    <sys:String x:Key="CameraNoDeviceDetail">No se detectó ninguna webcam. Conecta un dispositivo e inténtalo de nuevo.</sys:String>
+    <sys:String x:Key="CameraDeniedTitle">Cámara no disponible</sys:String>
+    <sys:String x:Key="CameraDeniedDetail">Windows bloqueó el acceso a la cámara. Actívalo en Configuración → Privacidad y seguridad → Cámara, y permite el acceso a las aplicaciones de escritorio.</sys:String>
+    <sys:String x:Key="CameraErrorTitle">Error de cámara</sys:String>
+    <sys:String x:Key="CameraErrorDetail">No se pudo leer el feed de vídeo. Prueba otro dispositivo o pulsa Reintentar.</sys:String>
+    <sys:String x:Key="CameraRetry">Reintentar</sys:String>
+    <sys:String x:Key="CameraDeviceLabel">Dispositivo</sys:String>
+
+    <sys:String x:Key="SettingsTooltip">Ajustes</sys:String>
+    <sys:String x:Key="LangEs">ES</sys:String>
+    <sys:String x:Key="LangEn">EN</sys:String>
+
+    <sys:String x:Key="EditPresetsLabel">Editar presets…</sys:String>
+    <sys:String x:Key="EditPresetsTooltip">Abrir el editor de presets</sys:String>
+
+    <sys:String x:Key="EditorTitle">Editor de presets</sys:String>
+    <sys:String x:Key="EditorSubtitle">Ajusta los parámetros del efecto y guarda Custom o restaurar fábrica.</sys:String>
+    <sys:String x:Key="EditorBack">← Volver</sys:String>
+    <sys:String x:Key="EditorListLabel">Presets</sys:String>
+    <sys:String x:Key="EditorHint">Los cambios se aplican al guardar. El monitor de audio sigue activo.</sys:String>
+    <sys:String x:Key="EditorHintModified">Este preset tiene cambios de usuario (distinto de fábrica).</sys:String>
+    <sys:String x:Key="EditorSave">Guardar</sys:String>
+    <sys:String x:Key="EditorSaveTooltip">Guardar parámetros del preset seleccionado</sys:String>
+    <sys:String x:Key="EditorSaveAsCustom">Guardar como Custom</sys:String>
+    <sys:String x:Key="EditorSaveAsCustomTooltip">Copiar estos parámetros al slot Custom y seleccionarlo</sys:String>
+    <sys:String x:Key="EditorResetFactory">Restaurar fábrica</sys:String>
+    <sys:String x:Key="EditorResetTooltip">Volver a los valores de fábrica de este preset</sys:String>
+
+    <sys:String x:Key="ParamStrengthMax">Intensidad máxima (strengthMax)</sys:String>
+    <sys:String x:Key="ParamRetuneSpeed">Velocidad de retune (ms)</sys:String>
+    <sys:String x:Key="ParamDryWet">Dry / Wet</sys:String>
+    <sys:String x:Key="ParamSnapMode">Modo de notas</sys:String>
+    <sys:String x:Key="ParamKey">Tonalidad</sys:String>
+    <sys:String x:Key="ParamScale">Escala</sys:String>
+    <sys:String x:Key="ParamTranspose">Transpose (semitonos)</sys:String>
+    <sys:String x:Key="SnapChromatic">Cromático</sys:String>
+    <sys:String x:Key="SnapScale">Escala</sys:String>
+    <sys:String x:Key="ScaleMajor">Mayor</sys:String>
+    <sys:String x:Key="ScaleMinor">Menor</sys:String>
+
+    <sys:String x:Key="SettingsTitle">Ajustes</sys:String>
+    <sys:String x:Key="SettingsSubtitle">Idioma, dispositivos, WASAPI y preferencias del panel.</sys:String>
+    <sys:String x:Key="SettingsBack">← Volver</sys:String>
+    <sys:String x:Key="SettingsLanguage">Idioma</sys:String>
+    <sys:String x:Key="SettingsAudio">Audio</sys:String>
+    <sys:String x:Key="SettingsVideo">Vídeo</sys:String>
+    <sys:String x:Key="SettingsPanel">Panel</sys:String>
+    <sys:String x:Key="SettingsExclusive">Modo WASAPI Exclusive</sys:String>
+    <sys:String x:Key="SettingsExclusiveTooltip">Menor latencia potencial; monopoliza el dispositivo. Shared es más estable.</sys:String>
+    <sys:String x:Key="SettingsCaptureBuffer">Buffer de captura</sys:String>
+    <sys:String x:Key="SettingsOutputLatency">Latencia de salida</sys:String>
+    <sys:String x:Key="SettingsMirror">Espejo horizontal de cámara</sys:String>
+    <sys:String x:Key="SettingsPanelCollapsed">Iniciar con el panel colapsado</sys:String>
+    <sys:String x:Key="SettingsRecalibrate">Recalibrar mano…</sys:String>
+    <sys:String x:Key="SettingsAbout">Acerca de</sys:String>
+    <sys:String x:Key="SettingsAboutBody">Camera Tune v1.0 — autotune controlado por gestos de mano. Demo musical creíble (no plugin comercial).</sys:String>
+    <sys:String x:Key="SettingsPrivacy">Sin telemetría. Audio y vídeo solo locales. Datos en %AppData%\CameraTune\</sys:String>
+    <sys:String x:Key="SettingsSave">Guardar</sys:String>
+    <sys:String x:Key="SettingsCancel">Cancelar</sys:String>
+
+    <sys:String x:Key="IntensityLabel">Intensidad</sys:String>
+    <sys:String x:Key="PresetLabel">Preset actual</sys:String>
+    <sys:String x:Key="PresetListLabel">Presets</sys:String>
+    <sys:String x:Key="BypassLabel">Bypass</sys:String>
+    <sys:String x:Key="BypassTooltip">Efecto off — oyes la voz seca (sin corrección de pitch).</sys:String>
+
+    <sys:String x:Key="PresetNatural">Natural</sys:String>
+    <sys:String x:Key="PresetPopSoft">Pop Soft</sys:String>
+    <sys:String x:Key="PresetPopHard">Pop Hard</sys:String>
+    <sys:String x:Key="PresetRobot">Robot</sys:String>
+    <sys:String x:Key="PresetTPain">T-Pain</sys:String>
+    <sys:String x:Key="PresetCustom">Custom</sys:String>
+    <sys:String x:Key="RecordLabel">Grabar</sys:String>
+    <sys:String x:Key="ComingSoon">Próximamente</sys:String>
+    <sys:String x:Key="RecordComingSoon">Grabar — Próximamente</sys:String>
+    <sys:String x:Key="RecordComingSoonHint">Próximamente (v1.1)</sys:String>
+    <sys:String x:Key="RecordTooltip">La grabación a archivo llega en v1.1 — el botón está desactivado a propósito.</sys:String>
+    <sys:String x:Key="CalibrateLabel">Calibrar</sys:String>
+    <sys:String x:Key="CalibrateTooltip">Calibrar apertura de la mano (cerrar / abrir)</sys:String>
+    <sys:String x:Key="LatencyLabel">Latencia</sys:String>
+    <sys:String x:Key="LatencyPlaceholder">Latencia — — ms</sys:String>
+    <sys:String x:Key="LatencyMsFormat">Latencia ~{0} ms</sys:String>
+
+    <sys:String x:Key="AudioSectionLabel">Audio (monitor)</sys:String>
+    <sys:String x:Key="AudioInputLabel">Micrófono</sys:String>
+    <sys:String x:Key="AudioOutputLabel">Salida / auriculares</sys:String>
+    <sys:String x:Key="AudioHeadphonesHint">Usa auriculares para evitar feedback (eco del altavoz al mic).</sys:String>
+    <sys:String x:Key="AudioStatusIdle">Audio inactivo</sys:String>
+    <sys:String x:Key="AudioStatusStarting">Iniciando audio…</sys:String>
+    <sys:String x:Key="AudioStatusRunning">Efecto activo (mic → pitch → monitor)</sys:String>
+    <sys:String x:Key="AudioStatusBypassed">Bypass — voz seca (sin efecto)</sys:String>
+    <sys:String x:Key="AudioNoInputTitle">Sin micrófono</sys:String>
+    <sys:String x:Key="AudioNoInputDetail">No se detectó micrófono. Conecta uno o elige otro dispositivo.</sys:String>
+    <sys:String x:Key="AudioNoOutputTitle">Sin salida de audio</sys:String>
+    <sys:String x:Key="AudioNoOutputDetail">No hay dispositivo de reproducción. Conecta auriculares o altavoces.</sys:String>
+    <sys:String x:Key="AudioDeniedTitle">Micrófono bloqueado</sys:String>
+    <sys:String x:Key="AudioDeniedDetail">Windows bloqueó el micrófono. Actívalo en Configuración → Privacidad y seguridad → Micrófono, y permite apps de escritorio.</sys:String>
+    <sys:String x:Key="AudioErrorTitle">Error de audio</sys:String>
+    <sys:String x:Key="AudioErrorDetail">No se pudo abrir la cadena WASAPI. Prueba otro dispositivo.</sys:String>
+
+    <sys:String x:Key="CalibrateWizardTitle">Calibración de mano</sys:String>
+    <sys:String x:Key="CalibrateStepClosedTitle">1 · Cierra la mano</sys:String>
+    <sys:String x:Key="CalibrateStepClosedDetail">Haz un puño frente a la cámara y mantén la pose mientras capturamos muestras.</sys:String>
+    <sys:String x:Key="CalibrateStepOpenTitle">2 · Abre la mano</sys:String>
+    <sys:String x:Key="CalibrateStepOpenDetail">Abre la palma completamente y mantén la pose estable.</sys:String>
+    <sys:String x:Key="CalibrateHoldHint">Mantén la mano visible y estable unos segundos.</sys:String>
+    <sys:String x:Key="CalibrateLiveRaw">Apertura en vivo (raw)</sys:String>
+    <sys:String x:Key="CalibrateCaptureClosed">Capturar cerrado</sys:String>
+    <sys:String x:Key="CalibrateCaptureOpen">Capturar abierto</sys:String>
+    <sys:String x:Key="CalibrateCapturing">Capturando…</sys:String>
+    <sys:String x:Key="CalibrateCaptureDone">Listo — pulsa Siguiente</sys:String>
+    <sys:String x:Key="CalibrateNext">Siguiente</sys:String>
+    <sys:String x:Key="CalibrateBack">Atrás</sys:String>
+    <sys:String x:Key="CalibrateSkip">Omitir</sys:String>
+    <sys:String x:Key="CalibrateNeedHand">Se necesita una mano visible</sys:String>
+    <sys:String x:Key="CalibrateTooSimilar">Las poses abierto/cerrado son demasiado parecidas. Inténtalo de nuevo con más contraste.</sys:String>
+
+    <sys:String x:Key="VisionLoadingModels">Cargando visión…</sys:String>
+    <sys:String x:Key="VisionLoadingModelsDetail">Preparando modelos ONNX de mano (primera vez puede descargarlos).</sys:String>
+    <sys:String x:Key="VisionModelErrorTitle">Modelos de visión no disponibles</sys:String>
+    <sys:String x:Key="VisionModelErrorDetail">No se pudo iniciar el hand tracking (WebView2 / MediaPipe). Comprueba WebView2 Runtime y que Assets/HandTracking esté junto al exe.</sys:String>
+    <sys:String x:Key="VisionNotReady">El motor de visión aún no está listo.</sys:String>
+
+</ResourceDictionary>

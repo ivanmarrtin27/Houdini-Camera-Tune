@@ -1,0 +1,64 @@
+## Build outputs
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+publish/
+**/publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Visual Studio / VS Code
+.vs/
+*.rsuser
+*.rsuser
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## NuGet
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+
+## User secrets & local config
+secrets.json
+**/Secrets/
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+**/Properties/launchSettings.local.json
+
+## OS / tooling
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
+*.temp
+*.swp
+*~
+.cursor/
+
+## Test / coverage
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.coverage
+*.coveragexml
+coverage*/
+
+## Publish / packaging leftovers
+*.zip
+*.msi
+*.msix
+*.appx
+*.appxbundle
+*.msixbundle

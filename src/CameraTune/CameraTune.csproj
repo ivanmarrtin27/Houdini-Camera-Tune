@@ -1,0 +1,44 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CameraTune</RootNamespace>
+    <AssemblyName>CameraTune</AssemblyName>
+    <ApplicationTitle>Camera Tune</ApplicationTitle>
+    <Product>Camera Tune</Product>
+    <Description>Hand-controlled live autotune for Windows</Description>
+    <Version>1.0.0</Version>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <!-- OpenCvSharp analyzers ship for a newer Roslyn than the .NET 8 SDK compiler -->
+    <NoWarn>$(NoWarn);CS9057</NoWarn>
+    <!-- Prefer single-folder publish (WebView2 + Assets). Override via scripts/publish.ps1. -->
+    <PublishSingleFile>false</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Prebuilt win-x64 natives — no MSVC C++ Build Tools required -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.20.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3485.44" />
+    <!-- NAudio 2.2.1: classic WasapiCapture/WasapiOut; works on net8 (NAudio 3.x is net9+) -->
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="NWaves" Version="0.9.6" />
+    <PackageReference Include="OpenCvSharp4" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.14.0.20261127" />
+    <PackageReference Include="SoundTouch.Net" Version="2.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- MediaPipe Hands host (WebView2 + WASM). Zoo ONNX kept as unused fallback assets. -->
+    <Content Include="Assets\HandTracking\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Models\*.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Models\README.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
