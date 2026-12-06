@@ -115,6 +115,8 @@ public partial class CameraStage : UserControl
         {
             HandWebView.CoreWebView2.WebMessageReceived -= OnWebMessageReceived;
             HandWebView.CoreWebView2.PermissionRequested -= OnPermissionRequested;
+            HandWebView.CoreWebView2.ProcessFailed -= OnWebViewProcessFailed;
+            HandWebView.CoreWebView2.NavigationCompleted -= OnNavigationCompleted;
         }
 
         _handEngine?.Dispose();
@@ -150,10 +152,23 @@ public partial class CameraStage : UserControl
         // Avoid duplicate handlers if Retry re-inits before "ready".
         core.PermissionRequested -= OnPermissionRequested;
         core.WebMessageReceived -= OnWebMessageReceived;
+        core.ProcessFailed -= OnWebViewProcessFailed;
+        core.NavigationCompleted -= OnNavigationCompleted;
         core.PermissionRequested += OnPermissionRequested;
         core.WebMessageReceived += OnWebMessageReceived;
+        core.ProcessFailed += OnWebViewProcessFailed;
+        core.NavigationCompleted += OnNavigationCompleted;
 
         var assetsDir = ResolveHandTrackingAssetsDir();
+        // Fail fast if landmark models were never vendored (common after incomplete vendor-hands).
+        var landmark = Path.Combine(assetsDir, "vendor", "hands", "hand_landmark_full.tflite");
+        if (!File.Exists(landmark))
+        {
+            throw new FileNotFoundException(
+                "MediaPipe landmark model missing. Run scripts/vendor-hands.ps1, then rebuild.",
+                landmark);
+        }
+
         core.SetVirtualHostNameToFolderMapping(
             VirtualHost,
             assetsDir,
@@ -161,6 +176,24 @@ public partial class CameraStage : UserControl
 
         _webviewReady = false;
         core.Navigate($"https://{VirtualHost}/index.html");
+    }
+
+    private void OnWebViewProcessFailed(object? sender, CoreWebView2ProcessFailedEventArgs e)
+    {
+        ApplyStatusUi(
+            CameraStatus.Error,
+            Loc("VisionModelErrorDetail") + $"\nWebView2: {e.ProcessFailedKind}");
+    }
+
+    private void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
+    {
+        if (e.IsSuccess)
+            return;
+
+        ApplyStatusUi(
+            CameraStatus.Error,
+            Loc("VisionModelErrorDetail") +
+            $"\nNavigation failed ({e.WebErrorStatus}). Check Assets/HandTracking under the app folder.");
     }
 
     private static string ResolveHandTrackingAssetsDir()

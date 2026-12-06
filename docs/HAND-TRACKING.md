@@ -13,14 +13,15 @@ Host local: `Assets/HandTracking/` (`index.html` + `bridge.js` + `vendor/`), ser
 
 ### Assets locales (Fase 6 — portable / offline)
 
-Los binarios WASM/data de Hands están **vendored** en:
+Los binarios WASM/data **y** los modelos landmark `.tflite` de Hands están **vendored** en:
 
 ```
 Assets/HandTracking/vendor/hands/           @mediapipe/hands@0.4.1675469240
+  (incl. hand_landmark_lite.tflite + hand_landmark_full.tflite — obligatorios en initialize)
 Assets/HandTracking/vendor/drawing_utils/   @mediapipe/drawing_utils@0.3.1675466124
 ```
 
-Se copian al output / publish junto al exe (`Content` → `CopyToOutputDirectory`). En runtime, `bridge.js` usa `vendor/hands/` primero; solo cae a jsDelivr CDN si el vendor falta.
+Se copian al output / publish junto al exe (`Content` → `CopyToOutputDirectory`). En runtime, `bridge.js` resuelve URLs absolutas bajo `https://cameratune.hands/` y usa `vendor/hands/` primero; solo cae a jsDelivr CDN si el vendor está incompleto o falla.
 
 Re-descargar (máquina de desarrollo con red):
 

@@ -131,9 +131,9 @@
     <sys:String x:Key="CalibrateTooSimilar">Open/closed poses are too similar. Try again with more contrast.</sys:String>
 
     <sys:String x:Key="VisionLoadingModels">Loading vision…</sys:String>
-    <sys:String x:Key="VisionLoadingModelsDetail">Preparing ONNX hand models (first run may download them).</sys:String>
+    <sys:String x:Key="VisionLoadingModelsDetail">Loading MediaPipe Hands (local WASM)…</sys:String>
     <sys:String x:Key="VisionModelErrorTitle">Vision models unavailable</sys:String>
-    <sys:String x:Key="VisionModelErrorDetail">Could not start hand tracking (WebView2 / MediaPipe). Check WebView2 Runtime and that Assets/HandTracking sits next to the exe.</sys:String>
+    <sys:String x:Key="VisionModelErrorDetail">Could not start hand tracking (WebView2 / MediaPipe). Check WebView2 Runtime and that Assets/HandTracking/vendor/hands (WASM + .tflite) sits next to the exe.</sys:String>
     <sys:String x:Key="VisionNotReady">The vision engine is not ready yet.</sys:String>
 
 </ResourceDictionary>

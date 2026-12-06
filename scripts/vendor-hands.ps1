@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
   Download pinned MediaPipe Hands + drawing_utils into Assets/HandTracking/vendor.
@@ -13,6 +13,8 @@ $draw = Join-Path $base "vendor\drawing_utils"
 New-Item -ItemType Directory -Force -Path $hands | Out-Null
 New-Item -ItemType Directory -Force -Path $draw | Out-Null
 
+# Runtime WASM/JS + graph. Landmark .tflite files are REQUIRED by Hands.initialize()
+# (modelComplexity 0 → lite, 1 → full) and are fetched via locateFile — not in packed .data.
 $handsFiles = @(
   "hands.js",
   "hands_solution_packed_assets_loader.js",
@@ -21,7 +23,9 @@ $handsFiles = @(
   "hands.binarypb",
   "hands_solution_packed_assets.data",
   "hands_solution_simd_wasm_bin.wasm",
-  "hands_solution_wasm_bin.wasm"
+  "hands_solution_wasm_bin.wasm",
+  "hand_landmark_lite.tflite",
+  "hand_landmark_full.tflite"
 )
 
 $cdnHands = "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240"

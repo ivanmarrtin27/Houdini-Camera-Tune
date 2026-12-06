@@ -262,41 +262,97 @@
     ctx.restore();
   }
 
-  async function probeLocalVendor() {
+  function resolveHandsFile(base, file) {
+    // Absolute URLs are required: MediaPipe loads WASM/workers where relative
+    // paths resolve against the wrong base under WebView2 virtual hosts.
     try {
-      const res = await fetch(HANDS_LOCAL + "hands_solution_packed_assets.data", {
-        method: "HEAD",
+      return new URL(base + file, location.href).href;
+    } catch (_) {
+      return base + file;
+    }
+  }
+
+  async function probeVendorFile(base, file) {
+    const url = resolveHandsFile(base, file);
+    try {
+      // Virtual-host folder mapping often rejects HEAD — prefer a 1-byte Range GET.
+      let res = await fetch(url, {
+        method: "GET",
+        headers: { Range: "bytes=0-0" },
         cache: "no-cache"
       });
-      return res.ok;
+      if (res.ok || res.status === 206) return true;
+      if (res.status === 405 || res.status === 501) {
+        res = await fetch(url, { method: "HEAD", cache: "no-cache" });
+        return res.ok;
+      }
+      return false;
     } catch (_) {
       return false;
     }
   }
 
-  async function initHands() {
-    if (typeof Hands !== "function") {
-      throw new Error("MediaPipe Hands failed to load (vendor scripts missing).");
+  async function probeLocalVendor() {
+    // Landmark .tflite is fetched at initialize() — packed .data alone is not enough.
+    const required = [
+      "hands.binarypb",
+      "hands_solution_packed_assets.data",
+      "hand_landmark_full.tflite"
+    ];
+    for (const file of required) {
+      if (!(await probeVendorFile(HANDS_LOCAL, file))) return false;
     }
+    return true;
+  }
 
-    const hasLocal = await probeLocalVendor();
-    handsBase = hasLocal ? HANDS_LOCAL : HANDS_CDN;
-    if (!hasLocal) {
-      setBoot("Local Hands assets missing — falling back to CDN…");
-    }
-
-    hands = new Hands({
-      locateFile: (file) => handsBase + file
+  async function createHands(base) {
+    handsBase = base;
+    const instance = new Hands({
+      locateFile: (file) => resolveHandsFile(base, file)
     });
-    hands.setOptions({
+    instance.setOptions({
       selfieMode: mirror,
       maxNumHands: 1,
       modelComplexity: 1,
       minDetectionConfidence: 0.6,
       minTrackingConfidence: 0.6
     });
-    hands.onResults(onResults);
-    await hands.initialize();
+    instance.onResults(onResults);
+    await instance.initialize();
+    return instance;
+  }
+
+  async function initHands() {
+    if (typeof Hands !== "function") {
+      throw new Error(
+        "MediaPipe Hands script missing (vendor/hands/hands.js did not load)."
+      );
+    }
+
+    const hasLocal = await probeLocalVendor();
+    if (hasLocal) {
+      setBoot("Loading MediaPipe Hands (local)…");
+      try {
+        hands = await createHands(HANDS_LOCAL);
+        return;
+      } catch (localErr) {
+        const detail = String(localErr && localErr.message ? localErr.message : localErr);
+        setBoot("Local Hands failed — trying CDN…\n" + detail);
+      }
+    } else {
+      setBoot("Local Hands incomplete (need WASM + hand_landmark_*.tflite) — CDN…");
+    }
+
+    try {
+      hands = await createHands(HANDS_CDN);
+    } catch (cdnErr) {
+      const detail = String(cdnErr && cdnErr.message ? cdnErr.message : cdnErr);
+      throw new Error(
+        "MediaPipe Hands init failed (local vendor + CDN). " +
+          "Check Assets/HandTracking/vendor/hands includes hand_landmark_full.tflite. " +
+          detail
+      );
+    }
   }
 
   async function applyMirror(next) {
@@ -355,10 +411,15 @@
       const detail = String(err && err.message ? err.message : err);
       setBoot(
         "MediaPipe load failed.\n" +
-          "Expected vendor/hands next to this page, or network for CDN fallback.\n" +
+          "Need vendor/hands (WASM + hand_landmark_full.tflite) or CDN access.\n" +
+          "Run scripts/vendor-hands.ps1, then rebuild.\n" +
           detail
       );
-      post({ type: "status", status: "error", detail });
+      post({
+        type: "status",
+        status: "error",
+        detail: "MediaPipe: " + detail
+      });
     }
   }
 

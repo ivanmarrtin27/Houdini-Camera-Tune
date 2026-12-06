@@ -32,8 +32,9 @@ if ([string]::IsNullOrWhiteSpace($Output)) {
 }
 
 $vendorHands = Join-Path $root "src\CameraTune\Assets\HandTracking\vendor\hands\hands.js"
-if (-not (Test-Path $vendorHands)) {
-  Write-Warning "Vendored MediaPipe Hands missing. Running scripts/vendor-hands.ps1 ..."
+$vendorLandmark = Join-Path $root "src\CameraTune\Assets\HandTracking\vendor\hands\hand_landmark_full.tflite"
+if (-not (Test-Path $vendorHands) -or -not (Test-Path $vendorLandmark)) {
+  Write-Warning "Vendored MediaPipe Hands incomplete. Running scripts/vendor-hands.ps1 ..."
   & (Join-Path $PSScriptRoot "vendor-hands.ps1")
 }
 
@@ -58,6 +59,7 @@ if ($LASTEXITCODE -ne 0) {
 $exe = Join-Path $Output "CameraTune.exe"
 $assets = Join-Path $Output "Assets\HandTracking\index.html"
 $vendor = Join-Path $Output "Assets\HandTracking\vendor\hands\hands.js"
+$landmark = Join-Path $Output "Assets\HandTracking\vendor\hands\hand_landmark_full.tflite"
 
 Write-Host ""
 Write-Host "Publish OK."
@@ -67,8 +69,10 @@ if (Test-Path $assets) {
 } else {
   Write-Warning "HandTracking assets missing in output — check Content CopyToOutputDirectory."
 }
-if (Test-Path $vendor) {
-  Write-Host "  Vendor: MediaPipe Hands present (offline-capable)"
+if ((Test-Path $vendor) -and (Test-Path $landmark)) {
+  Write-Host "  Vendor: MediaPipe Hands + landmark models present (offline-capable)"
+} elseif (Test-Path $vendor) {
+  Write-Warning "Vendored Hands JS present but hand_landmark_full.tflite missing — run vendor-hands.ps1."
 } else {
   Write-Warning "Vendored Hands missing in output — tracking may need CDN."
 }
